@@ -1,0 +1,36 @@
+循迹里程碑版本备份
+================================================
+备份时间：2026-11-27 16:35（车循迹调测完成时的稳定版）
+
+【这个版本是什么】
+4 路 Hiwonder I2C 循迹（PB10=SCL / PB11=SDA，地址0x78，状态寄存器 reg01）
++ 加权纠偏 + 小幅温和纠偏 + 丢线停车 + 再降速 + 转向修正。
+所有功能已实测通过：四探头逐格响应、转向方向、小幅/大幅纠偏、丢线停车。
+
+【备份内容】
+- User/ Hardware/ System/ Start/ Library/  ：完整源码（含 config.h、task_fsm.c、Tracking.c 等）
+- Project.uvprojx / Project.uvoptx          ：Keil 工程文件
+- hex/4路循迹温和纠偏版_20261127.hex        ：当前烧录的固件（可直接烧录恢复）
+- hex/Project_当前同版本.hex                 ：同上，Keil 默认输出名副本
+- README.md                                 ：含第0节当前固件定案与完整调测记录
+- 赛前调试/                                  ：所有调试脚本与 BAT
+
+【如何恢复】
+方法一（最快，只恢复固件）：
+  用 pyocd 烧录 hex/4路循迹温和纠偏版_20261127.hex 即可：
+  pyocd load -t stm32f103c8 -e chip <该hex路径>
+
+方法二（完整恢复源码，继续开发）：
+  把本目录下 User/ Hardware/ System/ Start/ Library/ 及两个工程文件
+  覆盖回 D:\car\code\STM32_Competition\ 对应位置，用 Keil 重新编译烧录。
+
+【关键定案参数（config.h）】
+- VISION_UART_ID = 1（视觉走 USART1 / PA10）
+- TRACK_I2C_MODE = 2, TRACK_I2C_ADDR = 0x78, TRACK_I2C_REG = 0x01
+- TRACK_ERROR_INVERT = 0（转向方向已实测正确）
+- CRUISE_SPEED=24 / JUNCTION_SPEED=16 / SOFT_SPEED=10
+- TRACK_STEER_GAIN=9 / TRACK_DIFF_GAIN=7
+- TRACK_SOFT_STEER_GAIN=4 / TRACK_SOFT_DIFF_GAIN=3
+
+【下一步】
+在此基础上调测标图识别与动作。若改坏循迹，用本备份一键恢复。
